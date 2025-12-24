@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>青少年家長生存意志扭蛋機 💊</title>
+
+    <!-- Open Graph 預覽設定 -->
+    <meta property="og:title" content="青少年家長生存意志扭蛋機 💊">
+    <meta property="og:description" content="獻給每一個在崩潰邊緣試著深呼吸的妳。這裡沒有說教，只有溫柔的陪伴與生存指南。">
+    <meta property="og:image" content="https://i.postimg.cc/Y28YRQWH/Gemini_Generated_Image_1z42l51z42l51z42.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:type" content="website">
+    
+    <!-- 核心程式庫 -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 字體設定：圓體 Zen Maru Gothic -->
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Zen Maru Gothic', sans-serif;
+            background-color: #FFF9F0; /* 溫暖米色背景 */
+            overscroll-behavior: none;
+            color: #44403c; /* Stone 700 */
+        }
+        /* 隱藏捲軸但保留功能 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* 按鈕點擊效果 */
+        .btn-press:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px 0px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo, useRef } = React;
+
+        // --- 圖示組件 (圓潤手繪風) ---
+        const Icon = ({ path, color = "currentColor", size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                {path}
+            </svg>
+        );
+
+        const Icons = {
+            Brain: (props) => <Icon {...props} path={<path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-4zM14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-4z" />} />,
+            Heart: (props) => <Icon {...props} path={<path d="M19 14c1.49-1.28 3.6-2.93 3.33-5.38-.13-1.15-.84-2.14-1.99-2.61-2.02-.82-4.38.74-5.84 2.5C13.04 6.75 10.68 5.19 8.66 6.01 7.51 6.48 6.8 7.47 6.67 8.62c-.27 2.45 1.84 4.1 3.33 5.38 2.65 2.29 4.8 4.3 6.94 6.78 2.15-2.48 4.3-4.5 6.94-6.78z" />} />,
+            Activity: (props) => <Icon {...props} path={<polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />} />,
+            Eye: (props) => <Icon {...props} path={<><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></>} />,
+            Shield: (props) => <Icon {...props} path={<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />} />,
+            Wine: (props) => <Icon {...props} path={<><path d="M8 22h8"/><path d="M7 10h10"/><path d="M12 15v7"/><path d="M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5z"/></>} />,
+            Shuffle: (props) => <Icon {...props} path={<><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></>} />,
+            RefreshCw: (props) => <Icon {...props} path={<><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></>} />,
+            ChevronRight: (props) => <Icon {...props} path={<polyline points="9 18 15 12 9 6" />} />,
+            Play: (props) => <Icon {...props} path={<polygon points="5 3 19 12 5 21 5 3" />} />,
+            Upload: (props) => <Icon {...props} path={<><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></>} />,
+            Share: (props) => <Icon {...props} path={<><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></>} />,
+            Cloud: (props) => <Icon {...props} path={<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />} />,
+        };
+
+        const MomSurvivalGacha = () => {
+            const [step, setStep] = useState(0);
+            const [selectedChild, setSelectedChild] = useState(null);
+            const [selectedState, setSelectedState] = useState(null);
+            const [currentTip, setCurrentTip] = useState(null);
+            const [isAnimating, setIsAnimating] = useState(false);
+            const [loadingText, setLoadingText] = useState("正在深呼吸...");
+            const [displayedChecks, setDisplayedChecks] = useState({ body: [], emotion: [], brain: [] });
+            const [checkedItems, setCheckedItems] = useState(new Set());
+            const [checkedCount, setCheckedCount] = useState(0);
+            const [showToast, setShowToast] = useState(false);
+            
+            // --- 圖片設定 ---
+            const defaultImage = "https://i.postimg.cc/Y28YRQWH/Gemini_Generated_Image_1z42l51z42l51z42.png";
+            const [userImage, setUserImage] = useState(defaultImage);
+            const fileInputRef = useRef(null);
+
+            // --- 資料庫 (青少年家長版 - 已更新圖標) ---
+            const childTypes = [
+                { id: 1, name: '省話一哥/一姐', icon: '🤐', desc: '回家只會說「喔、不知道、沒幹嘛」，語言功能似乎退化了。' },
+                { id: 2, name: 'WiFi 的信徒', icon: '🛜', desc: '拔掉網路線會出現戒斷症狀，視力範圍僅限於手機螢幕。' },
+                { id: 3, name: '頂嘴律師', icon: '⚖️', desc: '黑的能說成白的，邏輯只用在跟妳吵架，完全抓不到重點。' },
+                { id: 4, name: '房門守門員', icon: '🚪', desc: '房間是軍事禁區，進去要簽證，還會被吼「滾出去」。' },
+                { id: 5, name: '日夜顛倒吸血鬼', icon: '🧛', desc: '白天像喪屍，晚上精神百倍，會在半夜兩點煮泡麵。' },
+                { id: 6, name: '易燃易爆炸', icon: '💣', desc: '明明只是叫他吃飯，他卻覺得妳在羞辱他的人格。' },
+                { id: 7, name: '外貌協會會長', icon: '🪞', desc: '出門倒垃圾也要弄頭髮半小時，但房間像被核彈炸過。' },
+                { id: 8, name: '選擇性失聰', icon: '🙉', desc: '聽得到朋友的氣音，聽不到媽媽的吼叫。' },
+                { id: 9, name: '只把家當旅館', icon: '🏨', desc: '回家就是洗澡睡覺，把妳當免費的房務人員兼廚師。' },
+                { id: 10, name: '玻璃心刺蝟', icon: '🦔', desc: '外表全是刺，內心很脆弱，想抱他會被刺傷，不抱他又說妳不愛他。' },
+                { id: 11, name: '鈔能力崇拜者', icon: '💸', desc: '跟妳講話通常只有兩個字：「給錢」或「買這個」。' },
+                { id: 12, name: '眼神死大師', icon: '🙄', desc: '擅長用一個白眼讓妳的血壓瞬間飆高。' },
+            ];
+
+            // 顏色配置 (溫暖手繪風)
+            const momStates = [
+                { id: 1, level: 'hyper', name: '碎念的活火山', icon: '🌋', desc: '看什麼都不順眼，忍住不念會內傷，念了又會吵架。', color: 'bg-rose-400' },
+                { id: 2, level: 'hyper', name: '焦慮的直升機', icon: '🚁', desc: '擔心成績、擔心交友、擔心未來，盤旋在空中下不來。', color: 'bg-orange-400' },
+                { id: 3, level: 'hyper', name: '心碎的提款機', icon: '💸', desc: '覺得自己只是付錢工具，沒有人關心妳快不快樂。', color: 'bg-yellow-400' },
+                { id: 4, level: 'optimal', name: '卑微的Uber司機', icon: '🚕', desc: '隨傳隨到，還要看乘客臉色，而且沒有小費。', color: 'bg-lime-500' },
+                { id: 5, level: 'optimal', name: '忍辱負重的忍者', icon: '🥷', desc: '看到房間很亂要忍住不收，聽到門甩很大聲要忍住不罵。', color: 'bg-emerald-500' },
+                { id: 6, level: 'hypo', name: '被遺棄的舊玩具', icon: '🧸', desc: '孩子以前很黏妳，現在不想理妳，覺得好失落。', color: 'bg-sky-400' },
+                { id: 7, level: 'hypo', name: '放棄治療的鹹魚', icon: '🐟', desc: '隨便啦，要爛大家一起爛，我不想管了。', color: 'bg-indigo-400' },
+                { id: 8, level: 'hypo', name: '更年期撞上青春期', icon: '💥', desc: '賀爾蒙的大亂鬥，身體累心更累，只想離家出走。', color: 'bg-stone-500' },
+            ];
+
+            // --- 覺察清單 (完整版) ---
+            const awarenessChecks = useMemo(() => [
+                { cat: 'body', text: '聽到甩門聲時，妳的心跳是不是漏了一拍？' },
+                { cat: 'body', text: '妳的肩膀是不是因為忍住沒罵人而僵硬？' },
+                { cat: 'body', text: '深呼吸，感覺一下胸口那團「被拒絕」的悶痛。' },
+                { cat: 'body', text: '妳現在是不是很想吃垃圾食物或喝一杯？' },
+                { cat: 'body', text: '妳的拳頭是不是不自覺地握緊，隨時準備戰鬥？' },
+                { cat: 'body', text: '注意妳的呼吸，是不是變得短促且只在胸口起伏？' },
+                { cat: 'body', text: '感覺一下太陽穴，是不是有血管在跳動的緊繃感？' },
+                { cat: 'body', text: '妳的胃部現在是糾結在一起的嗎？還是覺得空空的？' },
+                { cat: 'body', text: '感受一下腳底，妳現在是站穩的，還是覺得飄飄的？' },
+                { cat: 'emotion', text: '妳是不是在懷念他小時候牽妳手的樣子？' },
+                { cat: 'emotion', text: '覺得自己為這個家付出這麼多，卻沒人感激？' },
+                { cat: 'emotion', text: '承認吧，妳現在有點嫉妒他朋友比妳重要。' },
+                { cat: 'emotion', text: '是不是覺得自己是個失敗的家長？(其實妳不是)' },
+                { cat: 'emotion', text: '允許自己現在就是「討厭」這個態度惡劣的室友。' },
+                { cat: 'emotion', text: '妳現在感覺比較像「女傭」還是「提款機」？' },
+                { cat: 'emotion', text: '那種「想放棄不管了」的無力感，是不是又跑出來了？' },
+                { cat: 'emotion', text: '妳是否感到孤單，覺得沒人理解妳面對這隻神獸的苦？' },
+                { cat: 'emotion', text: '當他關上房門時，妳是不是有一種被遺棄的受傷感？' },
+                { cat: 'brain', text: '腦中是否在重播「我以前都不敢這樣對長輩」？' },
+                { cat: 'brain', text: '擔心「他如果考不上好學校，這輩子就完了」？' },
+                { cat: 'brain', text: '妳現在急著說教，是為了他好，還是為了緩解自己的焦慮？' },
+                { cat: 'brain', text: '把「他針對我」這個念頭，改成「他的大腦還沒長好」。' },
+                { cat: 'brain', text: '妳是不是在想「為什麼別人的小孩都那麼乖」？' },
+                { cat: 'brain', text: '妳現在是在跟「眼前的孩子」互動，還是在跟「想像中的完美孩子」生氣？' },
+                { cat: 'brain', text: '腦中有個聲音在說「如果我不逼他，他就會爛掉」嗎？' },
+                { cat: 'brain', text: '妳現在想贏過他，證明妳是對的嗎？' },
+                { cat: 'brain', text: '暫停一下，這個憤怒是屬於現在，還是來自妳過去的創傷？' },
+            ], []);
+
+            const survivalTips = [
+                // 完整 70 句 (包含修改後的多元家庭版本)
+                "閉嘴是金。今天試著只用「嗯、喔、好」回答，妳會發現世界很和平。",
+                "不要問「今天學校怎麼樣？」，改問「今天午餐好嗎？」，或者乾脆傳梗圖就好。",
+                "他的臭臉不是針對妳，是因為他的大腦前額葉正在進行「神經修剪」的大地震，現在是工地現場，請戴好安全帽。",
+                "買一副好的降噪耳機。聽不到甩門聲，心就靜了一半，這是物理性的情緒調節。",
+                "他現在就像個喝醉酒的瘋子，不要跟醉漢講道理，等他醒了（長大）再說。",
+                "在他房間門口放一盤切好的水果，然後默默飄走。這是這個階段最高級的愛。",
+                "現在去照鏡子，對自己說：「我盡力了，我是個夠好的媽媽，這不是我的錯。」",
+                "把「擔心」轉化為「祝福」。擔心像詛咒，相信他能撞牆後自己站起來，這是對他生命的信任。",
+                "如果溝通無效，就傳 Line 貼圖。有時候「貼圖」比「人話」更能穿透他的防護罩。",
+                "去看一場電影，或者去按摩。暫時登出「媽媽」這個角色，妳需要充電，這不是自私，是生存必要。",
+                "記住：青春期是「暫時」的精神錯亂，這一切終究會過去的（大概還要幾年）。",
+                "睡覺是青少年大腦的修復期，他睡到下午不是懶，是在長腦子（雖然看起來真的很像懶）。",
+                "如果他對妳吼叫，深呼吸，在心裡默念：「這是我養大的、這是我養大的、這是在消業障、這是在消業障。」",
+                "放下對成績的執著。生命會自己找到出路，就算考最後一名也不會餓死，活著比台大重要。",
+                "今天不進他房間，眼不見為淨。亂就亂吧，細菌會訓練他的免疫力。",
+                "接受他的「已讀不回」。這代表他很安全，還有空滑手機，而且信任妳不會因此崩潰。",
+                "找個聽得懂人話的朋友（比如現在），狠狠地抱怨一頓，然後喝杯酒。",
+                "當他翻白眼時，想像那是他在做眼球運動預防近視，多麼注重健康的孩子。",
+                "妳的價值不取決於他的表現。妳依然是那個棒棒的妳，跟他考幾分無關。",
+                "擁抱那個「覺得被孩子拋棄」的自己。這叫做分離焦慮，媽媽也會有，這很正常。",
+                "去追劇吧。看韓劇裡的歐巴，比看家裡的死小孩開心多了。",
+                "告訴自己：他現在推開我，是為了以後能獨立飛翔。（雖然現在摔得鼻青臉腫）",
+                "當你覺得快腦充血時，把雙腳用力踩在地板上，感受地心引力。這叫「接地（Grounding）」，能防止妳中風。",
+                "去喝一杯極冰的水。物理降溫能啟動迷走神經，強制讓妳的焦慮系統關機。",
+                "不要試圖當他的朋友，他有朋友了。他需要的是一個「穩定的樁」，讓他撞不倒，讓他知道這裡永遠安全。",
+                "衝突後如果拉不下臉道歉，買他喜歡的飲料放在桌上，這是國際通用的停戰協議。",
+                "「關係」大於「規矩」。如果堅持規矩會毀掉關係，那今天先救關係，規矩改天再說。",
+                "允許他有秘密。妳 16 歲的時候也沒把所有事都告訴妳媽，這叫「健康的自我分化」。",
+                "當他像刺蝟一樣全身是刺時，通常是他內心最脆弱、最害怕受傷的時候。保持距離，但眼神要溫柔。",
+                "把「你要聽話」改成「媽媽需要你的幫忙」。青少年吃軟不吃硬，他們渴望被需要，而不是被控制。",
+                "每天觀察他的一個優點（如果不講話算優點的話），寫下來，提醒自己他還值得養。",
+                "偶爾示弱：「媽媽今天真的很累，無法煮飯，我們叫外送。」讓他知道妳也是人，不是鐵做的。",
+                "不要過度解釋他的表情。他皺眉可能只是便秘，或者單純覺得世界很煩，不是討厭妳。",
+                "練習「暫停鍵」。覺得快失控時，說「我現在情緒不好，需要冷靜一下」然後離開現場，這是最好的身教。",
+                "他的未來是他的，妳只是負責把他養到 18 歲的園丁，不是雕刻家，不要試圖把他修剪成妳想要的盆栽。",
+                "親子關係是一場馬拉松，不是百米衝刺。今天的距離不代表永遠的結局，保留體力，我們來日方長。",
+                "WIFI 是現代的臍帶，不要隨便剪斷，那是他維持生命跡象（社交）的維生系統。",
+                "他的房間是他的領土，只要沒有異味飄出來危害公共安全，就當作那是外國租界，尊重主權。",
+                "你的耐心是消耗品，用完就沒了。沒了就去睡覺，不要硬撐，沒電的媽媽比核廢料還危險。",
+                "接受「失望」是育兒的一部分。妳對他失望，他對妳也失望，大家扯平了。",
+                "記住，他現在對妳說的狠話，有 90% 是大腦當機時的無心之過，剩下 10% 是因為肚子餓。",
+                "投資自己。去運動、去學才藝、去旅行，活得精彩的媽媽比會碎碎念的媽媽更能贏得尊重。",
+                "擁抱不完美。亂七八糟的家、叫外送的晚餐、吵架的夜晚，這就是真實的人生，不需要像 IG 上演得那麼假。",
+                "把孩子丟給隊友（或電視），這叫「分散投資風險」，不要把雞蛋都放在自己這個籃子裡。",
+                "想像妳是正在渡劫的上神，這隻神獸是來助妳飛升的。忍過去，妳就成仙了。",
+                "看著滿地的東西，跨過去就好。那是當代前衛裝置藝術，不要破壞它。",
+                "如果今天妳只剩下一口氣，就留著用來呼吸，不要用來罵人。活著比較重要。",
+                "喝一口珍奶（全糖），告訴自己這是「液體抗憂鬱劑」，這是為了家庭和諧而喝。",
+                "他的杏仁核（情緒中心）現在比前額葉（理智中心）大好幾倍，所以他情緒化是生理現象，不是人品問題。",
+                "當他拒絕溝通時，其實是在保護他自己微弱的自我意識。他在練習「我」跟「妳」是不一樣的。",
+                "妳覺得受傷，是因為妳把他的行為「個人化」了。試著抽離出來，像看一部紀錄片一樣觀察這隻青少年。",
+                "不要用恐懼來教養（例如：你不讀書以後去撿角）。恐懼會讓大腦當機，無法學習。",
+                "給他「試誤（Trial and Error）」的空間。這是他的人生劇本，讓他自己去跌倒，妳只要準備好醫藥箱就好。",
+                "「夠好（Good Enough）」的媽媽就是完美的媽媽。妳不需要 100 分，60 分及格，剩下 40 分留給自己快樂。",
+                "你的焦慮是你的，不要丟給他。清理自己的情緒垃圾，是家長最重要的責任。",
+                "衝突發生時，妳的任務不是「贏」，而是「不要讓關係斷裂」。輸了面子，贏了關係，才是大智慧。",
+                "每天問自己：「我現在是在回應他的需求，還是在反應我的焦慮？」",
+                "允許自己哭，允許自己崩潰。有情緒流動的媽媽，才能教出情緒健康的孩子。",
+                "看看他小時候（或睡著時）的照片，提醒自己：那個可愛的天使還躲在這具充滿荷爾蒙的巨大身體裡。",
+                "對著鏡子裡的瘋婆子說：『辛苦了，雖然妳現在看起來很糟，但其實挺可愛的，我們明天再繼續努力。』",
+                "承認自己搞不定不是無能，是誠實。打電話預約社工會談或心理諮商，那叫做「聘請戰略顧問」。",
+                "如果家裡這隻怪獸等級太高（LV.99），請不要單刷副本。找社工或輔導老師組隊，勝算比較大。",
+                "「求救」不是示弱，是精明的生存策略。聰明的將軍都知道何時該請求空中支援。",
+                "去參加家長支持團體吧。妳會發現別人家的小孩更扯，這種「比下有餘」的感覺非常療癒。",
+                "不要覺得家醜不可外揚。專業人員看過的鬼故事比妳想像的多，妳嚇不倒他們的。",
+                "當妳覺得想傷害自己或孩子時，這不是妳的錯，是大腦過載了。妳立刻打電話求救，這是最勇敢的決定。",
+                "有些話跟身邊的人說沒用，跟朋友說怕被批判，那就找專業人員說。你值得有一個只聽妳說話的時間。",
+                "學校老師和輔導室是妳繳稅/繳學費換來的資源，盡量用、用力用，不要客氣。",
+                "如果你覺得已經無法呼吸，請撥打 1925 (依舊愛我)。把情緒垃圾倒給陌生人，有益身心健康。",
+                "記住，養大一個孩子需要整個村莊。如果妳身邊沒有村莊，就自己去網路上找一個（或是打給社工搭建一個）。"
+            ];
+
+            const loadingTexts = [
+                "深呼吸，給自己一點時間...",
+                "正在為妳的耐心充電...",
+                "正在調配溫暖的能量...",
+                "擁抱一下自己，妳做得很好...",
+                "正在接住妳的情緒...",
+                "這一切都會過去的...",
+                "允許自己休息一下...",
+            ];
+
+            useEffect(() => {
+                if (step === 3) {
+                    shuffleCategory('body');
+                    shuffleCategory('emotion');
+                    shuffleCategory('brain');
+                    setCheckedItems(new Set());
+                }
+            }, [step]);
+
+            const shuffleCategory = (category) => {
+                const items = awarenessChecks.filter(x => x.cat === category);
+                const shuffled = [...items].sort(() => 0.5 - Math.random());
+                const selected = shuffled.slice(0, 3);
+                setDisplayedChecks(prev => ({ ...prev, [category]: selected }));
+            };
+
+            const handleToggleCheck = (text) => {
+                const newChecked = new Set(checkedItems);
+                if (newChecked.has(text)) {
+                    newChecked.delete(text);
+                } else {
+                    newChecked.add(text);
+                }
+                setCheckedItems(newChecked);
+                setCheckedCount(newChecked.size);
+            };
+
+            const handleDraw = () => {
+                setIsAnimating(true);
+                setCurrentTip(null);
+                setLoadingText(loadingTexts[Math.floor(Math.random() * loadingTexts.length)]);
+                
+                const interval = setInterval(() => {
+                    setLoadingText(loadingTexts[Math.floor(Math.random() * loadingTexts.length)]);
+                }, 800);
+
+                setTimeout(() => {
+                    clearInterval(interval);
+                    const randomTip = survivalTips[Math.floor(Math.random() * survivalTips.length)];
+                    setCurrentTip(randomTip);
+                    setIsAnimating(false);
+                }, 2000);
+            };
+
+            const handleImageUpload = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onloadend = () => setUserImage(reader.result);
+                    reader.readAsDataURL(file);
+                }
+            };
+
+            const triggerFileInput = () => {
+                fileInputRef.current.click();
+            };
+
+            const handleShare = async () => {
+                const urlToShare = window.location.href;
+                const shareData = {
+                    title: '青少年家長生存意志扭蛋機',
+                    text: '獻給每一個被青春期風暴掃到的妳。這裡沒有說教，只有溫柔的陪伴。',
+                    url: urlToShare,
+                };
+
+                try {
+                    if (navigator.share) {
+                        await navigator.share(shareData);
+                        return;
+                    }
+                    await navigator.clipboard.writeText(urlToShare);
+                    setShowToast(true);
+                    setTimeout(() => setShowToast(false), 2500);
+                } catch (err) {
+                    try {
+                        const textArea = document.createElement("textarea");
+                        textArea.value = urlToShare;
+                        textArea.style.position = "fixed";
+                        textArea.style.left = "-9999px";
+                        document.body.appendChild(textArea);
+                        textArea.focus();
+                        textArea.select();
+                        const successful = document.execCommand('copy');
+                        document.body.removeChild(textArea);
+                        if (successful) {
+                            setShowToast(true);
+                            setTimeout(() => setShowToast(false), 2500);
+                        } else {
+                            prompt("請手動複製網址：", urlToShare);
+                        }
+                    } catch (fallbackErr) {
+                        prompt("請手動複製網址：", urlToShare);
+                    }
+                }
+            };
+
+            const renderWelcome = () => (
+                <div className="flex flex-col items-center justify-center min-h-[80vh] text-center p-6 animate-in fade-in duration-700 font-medium text-stone-700 font-sans" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
+                    <button 
+                        onClick={handleShare}
+                        className="absolute top-4 right-4 p-2 bg-white/80 rounded-full text-stone-400 hover:text-orange-400 transition-colors shadow-sm"
+                        title="分享給朋友"
+                    >
+                        <Icons.Share size={24} />
+                    </button>
+
+                    <div 
+                        className="relative mb-8 group cursor-pointer" 
+                        onClick={triggerFileInput}
+                        title="點擊更換大頭貼"
+                    >
+                        <div className="absolute inset-0 bg-orange-200 rounded-full blur-xl opacity-40 animate-pulse"></div>
+                        {/* 手繪感圓框 */}
+                        <div 
+                            className="w-48 h-48 bg-white relative z-10 shadow-md transform group-hover:scale-105 transition-transform duration-500 overflow-hidden border-[6px] border-white"
+                            style={{ borderRadius: '60% 40% 30% 70% / 60% 30% 70% 40%' }}
+                        >
+                            <img
+                                src={userImage}
+                                alt="媽咪頭像"
+                                className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity"
+                                referrerPolicy="no-referrer"
+                                onError={(e) => {
+                                    e.target.style.display = 'none';
+                                    e.target.parentNode.classList.add('bg-stone-200');
+                                }}
+                            />
+                            <div className="absolute inset-0 bg-white/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                <Icons.Upload className="text-white drop-shadow-md" size={32} />
+                            </div>
+                        </div>
+                        <input type="file" ref={fileInputRef} onChange={handleImageUpload} accept="image/*" className="hidden" />
+                        <div className="absolute -top-4 -right-2 bg-white px-4 py-2 rounded-full shadow-sm text-stone-600 transform rotate-6 border border-stone-100 animate-bounce delay-700">
+                            <span className="font-bold text-sm tracking-widest">SIGH...</span>
+                        </div>
+                    </div>
+
+                    <h1 className="text-3xl font-bold text-stone-800 mb-4 tracking-wider leading-snug">
+                        青少年家長<br/>
+                        <span className="text-orange-400 relative inline-block mx-1">
+                            生存意志
+                            <svg className="absolute w-full h-3 -bottom-1 left-0 text-orange-200 -z-10" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 5 Q 50 10 100 5" stroke="currentColor" strokeWidth="8" fill="none" /></svg>
+                        </span>
+                        扭蛋機
+                    </h1>
+
+                    <p className="text-stone-500 mb-10 max-w-xs leading-relaxed text-sm">
+                        獻給被青春期風暴<br/>
+                        掃到懷疑人生的妳。<br/><br/>
+                        在這裡，我們不求完美，<br/>
+                        <span className="bg-orange-100 px-2 py-1 rounded-md text-orange-600 font-bold mx-1">只求溫柔地接住自己。</span>
+                    </p>
+
+                    <button
+                        onClick={() => { setStep(1); window.scrollTo(0,0); }}
+                        className="group relative inline-flex items-center justify-center px-8 py-4 font-bold text-white transition-all duration-300 bg-orange-400 rounded-full shadow-lg hover:bg-orange-500 hover:shadow-orange-200/50 hover:-translate-y-1"
+                    >
+                        <span className="mr-2 tracking-widest">投入理智硬幣</span>
+                        <Icons.Play size={20} className="fill-current" />
+                    </button>
+
+                    <p className="mt-8 text-xs text-stone-400 tracking-wide">
+                        * 100% 創傷知情 • 無毒無害 • 溫暖陪伴
+                    </p>
+                </div>
+            );
+
+            const renderStep1 = () => (
+                <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 font-sans" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
+                    <div className="text-center mb-8">
+                        <span className="text-xs font-bold text-orange-400 tracking-widest uppercase mb-2 block">Step 1</span>
+                        <h2 className="text-2xl font-bold text-stone-700 mb-2">今天的對手是？</h2>
+                        <p className="text-stone-400 text-sm">知己知彼，今天的青少年是哪個品種？</p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4 pb-20">
+                        {childTypes.map((child) => (
+                            <button
+                                key={child.id}
+                                onClick={() => { setSelectedChild(child); setStep(2); window.scrollTo(0,0); }}
+                                className="bg-white p-5 rounded-2xl border-2 border-stone-100 hover:border-orange-200 hover:bg-orange-50 transition-all text-left shadow-sm hover:shadow-md relative overflow-hidden group h-full flex flex-col justify-between"
+                            >
+                                <div>
+                                    <div className="font-bold text-stone-700 text-lg mb-2 flex items-center gap-2">
+                                        <span className="text-2xl">{child.icon}</span>
+                                        {child.name}
+                                    </div>
+                                    <div className="text-xs text-stone-500 leading-relaxed">{child.desc}</div>
+                                </div>
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            );
+
+            const renderStep2 = () => {
+                // 安全檢查：如果沒有選到小孩，不顯示此頁（防白屏）
+                if (!selectedChild) return null;
+
+                return (
+                    <div className="animate-in fade-in slide-in-from-right duration-500 font-sans" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
+                        <button onClick={() => setStep(1)} className="text-stone-400 text-sm mb-6 flex items-center hover:text-orange-500 transition-colors pl-2">
+                            <Icons.ChevronRight className="rotate-180 mr-1" size={16}/> 重選對手
+                        </button>
+                        
+                        <div className="bg-white border border-stone-100 rounded-2xl p-5 mb-8 shadow-sm relative overflow-hidden">
+                            <div className="absolute top-0 left-0 w-1 h-full bg-orange-300"></div>
+                            <div className="text-xs text-orange-400 font-bold tracking-widest mb-1">CURRENT ENEMY</div>
+                            <div className="font-bold text-xl text-stone-700 flex items-center gap-2">
+                                <span className="text-2xl">{selectedChild.icon}</span>
+                                {selectedChild.name}
+                            </div>
+                            <div className="text-sm text-stone-500 mt-1">{selectedChild.desc}</div>
+                        </div>
+
+                        <div className="text-center mb-8">
+                            <span className="text-xs font-bold text-orange-400 tracking-widest uppercase mb-2 block">Step 2</span>
+                            <h2 className="text-2xl font-bold text-stone-700 mb-2">災情評估</h2>
+                            <p className="text-stone-400 text-sm">誠實面對，妳現在的理智線狀況？</p>
+                        </div>
+
+                        <div className="space-y-3 pb-20">
+                            {momStates.map((state) => (
+                                <button
+                                    key={state.id}
+                                    onClick={() => { setSelectedState(state); setStep(3); window.scrollTo(0,0); }}
+                                    className={`w-full p-4 rounded-xl border border-transparent hover:border-orange-200 hover:bg-opacity-90 transition-all flex items-center gap-4 text-left ${state.color} text-white shadow-md`}
+                                >
+                                    <div className="text-3xl filter drop-shadow-sm opacity-90">{state.icon}</div>
+                                    <div>
+                                        <div className="font-bold text-lg">{state.name}</div>
+                                        <div className="text-xs opacity-90 font-medium leading-snug">{state.desc}</div>
+                                    </div>
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                );
+            };
+
+            const renderStep3 = () => {
+                // 安全檢查：如果沒有選到狀態，不顯示此頁（防白屏）
+                if (!selectedState) return null;
+
+                return (
+                    <div className="animate-in zoom-in duration-500 min-h-[80vh] flex flex-col font-sans" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
+                        <div className="bg-white p-6 -mx-4 -mt-4 mb-6 shadow-sm border-b border-stone-100 sticky top-0 z-20">
+                            <div className="flex justify-between items-center mb-2">
+                                <h2 className="text-xl font-bold text-stone-700 flex items-center gap-2">
+                                    <Icons.Activity className="text-orange-400"/> 機體掃描
+                                </h2>
+                                <div className="flex items-center gap-2">
+                                    <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+                                    <span className="text-xs text-stone-400">System Check</span>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-3 bg-stone-50 p-3 rounded-xl">
+                                <div className="text-3xl">{selectedState.icon}</div>
+                                <div>
+                                    <div className="text-sm font-bold text-stone-700">{selectedState.name}</div>
+                                    <div className="text-xs text-stone-500">請花 10 秒鐘，觀察自己...</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="flex-1 space-y-8 px-2">
+                            <div className="text-center mb-4">
+                                <span className="bg-orange-100 text-orange-600 text-xs px-3 py-1 rounded-full font-bold">點擊符合的症狀 (沒有也可跳過)</span>
+                            </div>
+
+                            {/* Body */}
+                            <div className="space-y-3">
+                                <div className="flex justify-between items-center px-1">
+                                    <h3 className="font-bold text-stone-600 flex items-center gap-2 text-sm"><Icons.Eye size={16} className="text-stone-400"/> 身體反應</h3>
+                                    <button onClick={() => shuffleCategory('body')} className="text-xs flex items-center gap-1 text-orange-400 hover:text-orange-600 transition"><Icons.Shuffle size={12}/> 換一組</button>
+                                </div>
+                                <div className="flex flex-wrap gap-2">
+                                    {displayedChecks.body.map((item,i) => (
+                                        <button 
+                                            key={i} 
+                                            onClick={() => handleToggleCheck(item.text)}
+                                            className={`text-left text-sm px-4 py-2 rounded-full border transition-all duration-300
+                                                ${checkedItems.has(item.text) 
+                                                    ? 'bg-orange-400 border-orange-400 text-white shadow-md transform scale-105' 
+                                                    : 'bg-white border-stone-200 text-stone-600 hover:border-orange-200'}`}
+                                        >
+                                            {item.text}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* Emotion */}
+                            <div className="space-y-3">
+                                <div className="flex justify-between items-center px-1">
+                                    <h3 className="font-bold text-stone-600 flex items-center gap-2 text-sm"><Icons.Heart size={16} className="text-stone-400"/> 情緒感受</h3>
+                                    <button onClick={() => shuffleCategory('emotion')} className="text-xs flex items-center gap-1 text-orange-400 hover:text-orange-600 transition"><Icons.Shuffle size={12}/> 換一組</button>
+                                </div>
+                                <div className="flex flex-wrap gap-2">
+                                    {displayedChecks.emotion.map((item,i) => (
+                                        <button 
+                                            key={i} 
+                                            onClick={() => handleToggleCheck(item.text)}
+                                            className={`text-left text-sm px-4 py-2 rounded-full border transition-all duration-300
+                                                ${checkedItems.has(item.text) 
+                                                    ? 'bg-rose-400 border-rose-400 text-white shadow-md transform scale-105' 
+                                                    : 'bg-white border-stone-200 text-stone-600 hover:border-rose-200'}`}
+                                        >
+                                            {item.text}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* Brain */}
+                            <div className="space-y-3">
+                                <div className="flex justify-between items-center px-1">
+                                    <h3 className="font-bold text-stone-600 flex items-center gap-2 text-sm"><Icons.Brain size={16} className="text-stone-400"/> 大腦念頭</h3>
+                                    <button onClick={() => shuffleCategory('brain')} className="text-xs flex items-center gap-1 text-orange-400 hover:text-orange-600 transition"><Icons.Shuffle size={12}/> 換一組</button>
+                                </div>
+                                <div className="flex flex-wrap gap-2">
+                                    {displayedChecks.brain.map((item,i) => (
+                                        <button 
+                                            key={i} 
+                                            onClick={() => handleToggleCheck(item.text)}
+                                            className={`text-left text-sm px-4 py-2 rounded-full border transition-all duration-300
+                                                ${checkedItems.has(item.text) 
+                                                    ? 'bg-sky-400 border-sky-400 text-white shadow-md transform scale-105' 
+                                                    : 'bg-white border-stone-200 text-stone-600 hover:border-sky-200'}`}
+                                        >
+                                            {item.text}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+
+                        <button
+                            onClick={() => { setStep(4); handleDraw(); window.scrollTo(0,0); }}
+                            className={`mt-10 w-full py-4 rounded-xl font-bold text-lg shadow-lg transition-all duration-300 flex items-center justify-center gap-2 mb-8 transform hover:-translate-y-1
+                            ${checkedCount === 0 ? 'bg-stone-800 text-white' : 'bg-gradient-to-r from-orange-400 to-rose-400 text-white'}`}
+                        >
+                            <span>
+                            {checkedCount === 0
+                                ? "直接領取錦囊"
+                                : `確認 ${checkedCount} 項狀態，領取`}
+                            </span>
+                            <Icons.ChevronRight />
+                        </button>
+                    </div>
+                );
+            };
+
+            const renderStep4 = () => (
+                <div className="flex flex-col items-center justify-center min-h-[80vh] animate-in fade-in duration-700 font-sans" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
+                    <h2 className="text-2xl font-bold text-stone-700 mb-8 flex items-center gap-2">
+                        <Icons.Shield className="text-orange-400"/> 媽咪生存錦囊
+                    </h2>
+
+                    {isAnimating ? (
+                        <div className="w-full max-w-xs aspect-square bg-white rounded-full border-4 border-orange-100 flex flex-col items-center justify-center animate-pulse mb-8 shadow-inner">
+                            <div className="animate-spin mb-4 text-orange-300">
+                                <Icons.RefreshCw size={48} />
+                            </div>
+                            <p className="text-sm font-bold text-stone-400 animate-bounce">{loadingText}</p>
+                        </div>
+                    ) : (
+                        <div className="w-full max-w-md bg-[#fffdf5] p-8 rounded-3xl border-2 border-[#f0e6d2] mb-8 relative overflow-hidden shadow-xl" style={{boxShadow: '10px 10px 0px #f3f0e9'}}>
+                            <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 bg-stone-200 rounded-full border border-stone-300"></div>
+                            <div className="text-5xl mb-6 text-center mt-2 animate-bounce">💊</div>
+                            <h3 className="text-lg font-bold text-center text-stone-400 mb-6 tracking-widest uppercase">
+                                Survival Guide
+                            </h3>
+                            <p className="text-xl text-stone-700 leading-loose text-center font-bold font-serif">
+                                {currentTip}
+                            </p>
+                            <div className="mt-8 pt-6 border-t border-dashed border-stone-200 text-center">
+                                <div className="inline-block bg-stone-100 px-3 py-1 text-xs font-bold text-stone-400 mb-2 rounded-full">TARGET</div>
+                                <p className="text-xs text-stone-400">
+                                    {selectedState?.name} vs {selectedChild?.name}
+                                </p>
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="flex flex-col gap-4 w-full max-w-xs">
+                        <button 
+                            onClick={handleShare}
+                            className="w-full bg-stone-700 text-white py-3 rounded-xl font-bold shadow-md hover:bg-stone-800 hover:-translate-y-1 transition-all flex justify-center items-center gap-2"
+                        >
+                            <Icons.Share size={18} />
+                            <span>分享給戰友</span>
+                        </button>
+
+                        <button
+                            onClick={handleDraw}
+                            disabled={isAnimating}
+                            className="w-full bg-white text-orange-500 border-2 border-orange-100 py-3 rounded-xl font-bold shadow-sm hover:border-orange-300 hover:text-orange-600 transition-all flex justify-center items-center gap-2 disabled:opacity-50"
+                        >
+                            <Icons.RefreshCw size={18}/>
+                            <span>再抽一張</span>
+                        </button>
+
+                        {/* 修復「回到首頁」按鈕邊框，並確保有背景色 */}
+                        <button
+                            onClick={() => { setStep(0); setSelectedChild(null); setSelectedState(null); window.scrollTo(0,0); }}
+                            className="w-full bg-white text-stone-500 border-2 border-stone-300 py-3 rounded-xl font-bold shadow-sm hover:bg-stone-50 hover:border-stone-400 hover:text-stone-600 transition-all flex justify-center items-center gap-2"
+                        >
+                            <Icons.Wine size={16} />
+                            <span>回到首頁</span>
+                        </button>
+                    </div>
+
+                    <p className="mt-8 text-xs text-stone-300 text-center max-w-xs leading-relaxed">
+                        * 本遊戲無法取代專業治療，但能提供短暫的逃避與歡樂。<br/>
+                        妳是好媽媽，真的。
+                    </p>
+                </div>
+            );
+
+            return (
+                <div className="min-h-screen bg-[#FFF9F0] font-sans text-stone-700 selection:bg-orange-200 selection:text-orange-900" style={{ fontFamily: "'Zen Maru Gothic', sans-serif" }}>
+                    <div className="max-w-md mx-auto min-h-screen shadow-2xl bg-[#FFF9F0] relative overflow-hidden border-x border-stone-100">
+                        {step > 0 && (
+                            <div className="h-1 bg-stone-100 w-full">
+                                <div
+                                    className="h-full bg-gradient-to-r from-orange-300 to-rose-300 transition-all duration-500 rounded-r-full"
+                                    style={{ width: `${(step/4)*100}%` }}
+                                ></div>
+                            </div>
+                        )}
+
+                        <div className="p-4">
+                            {step === 0 && renderWelcome()}
+                            {step === 1 && renderStep1()}
+                            {step === 2 && renderStep2()}
+                            {step === 3 && renderStep3()}
+                            {step === 4 && renderStep4()}
+                        </div>
+
+                        {showToast && (
+                            <div className="fixed bottom-8 left-1/2 -translate-x-1/2 bg-stone-800 text-white px-6 py-3 rounded-full shadow-xl z-50 animate-in fade-in slide-in-from-bottom-2 text-sm font-bold flex items-center gap-2">
+                                <Icons.Cloud size={16} className="text-orange-300"/>
+                                連結已複製！快去傳給崩潰的戰友們！
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<MomSurvivalGacha />);
+    </script>
+</body>
+</html>
